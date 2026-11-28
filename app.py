@@ -2,6 +2,7 @@
 import streamlit as st 
 # import mylibrary
 from datetime import date
+import mylibrary
 from order_summary import display_order_summary
 
 #Page config
@@ -71,17 +72,34 @@ if st.session_state.page == "main":
 
         express = st.radio("Express Pass",["No", "Yes"], horizontal = True, key = "express")
         wheelchairs = st.number_input("Number of wheelchairs", min_value = 0, max_value = 2, step = 1, key = "wheelchairs")
-    order = {"visit_date":visit_date, "adults":adults, "children": children, "seniors": seniors, "express": express == "Yes", "wheelchairs":wheelchairs}
+    order = {
+            "visit_date":visit_date, 
+             "adults":adults, 
+             "children": children, 
+             "seniors": seniors, 
+             "express": express == "Yes", 
+             "wheelchairs":wheelchairs
+             }
     
     with right_col:
 
         # st.subheader("Order Summary")
 
         #Temp Receipt sample
-        receipt = {"ticket_type": "off-peak", "lines":[("Adults",2,10,20),
-                ("Children",2,5,10),("Express Pass", 2,8,16),("Wheelchair",1,0,0)],
-                   "tickets_subtotal": 30, "express_cost": 16, "base_total": 46, "discount_name": "Family", "discount_amount": 5, "final_total": 41}
-        display_order_summary(receipt)
+        # receipt = {"ticket_type": "off-peak", "lines":[("Adults",2,10,20),
+        #         ("Children",2,5,10),("Express Pass", 2,8,16),("Wheelchair",1,0,0)],
+        #            "tickets_subtotal": 30, "express_cost": 16, "base_total": 46, "discount_name": "Family", "discount_amount": 5, "final_total": 41}
+        receipt, errors = mylibrary.calculate_order(order)
+        # display_order_summary(receipt)
+        if errors:
+            st.subheader("Order Summary")
+
+            for error in errors:
+                display_order_summary(receipt)
+                st.warning(error)
+
+        else:
+            display_order_summary(receipt)
         # #Display tick type
         # st.caption(f'{receipt["ticket_type"]} Tickets')
         # st.divider()
@@ -104,11 +122,12 @@ if st.session_state.page == "main":
         # st.divider()
         # st.subheader(f'Final Total: ${receipt["final_total"]:.2f}')
 
-        st.divider()
+        # st.divider()
         if st.button("Go to Payment", use_container_width = True):
             st.session_state["saved_order"] = order
             st.session_state["saved_receipt"] = receipt
             st.session_state["payment_method"] = None
+            st.session_state["payment_completed"] = False
             st.switch_page("pages/payment.py")
             # st.rerun()
         st.button("Redo order", on_click = reset_order, use_container_width = True)
