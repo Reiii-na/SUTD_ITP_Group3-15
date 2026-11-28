@@ -1,0 +1,2 @@
+employee_id,username,name,password,role,status,created_date
+M001,manager,Master Manager,Manager123,Manager,Active,2026-11-28
