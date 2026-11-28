@@ -1,3 +1,4 @@
 receipt_number,sold_at,employee_id,visit_date,ticket_type,adults,children,seniors,express,wheelchairs,line_items,tickets_subtotal,express_cost,discount_name,discount_amount,total,payment_method,cash_received,change_due
 19C70951A74D43B6A13699EA49D7DD8F,2026-11-29T02:01:29+08:00,S001,2026-11-29,peak,4,2,0,No,0,"[[""Adults"", 4, 12, 48], [""Children"", 2, 6, 12]]",60.00,0.00,Family,6.00,54.00,VISA Card,,
 7A965941C8844BE8ADE60171FC4CC55E,2026-11-29T02:08:39+08:00,S001,2026-11-29,peak,4,2,0,No,0,"[[""Adults"", 4, 12, 48], [""Children"", 2, 6, 12]]",60.00,0.00,Family,6.00,54.00,Cash,89.00,35.00
+1CAD54EB849B428E82A6CC6C238D42BC,2026-11-29T02:26:41+08:00,S001,2026-11-29,peak,2,1,0,No,0,"[[""Adults"", 2, 12, 24], [""Children"", 1, 6, 6]]",30.00,0.00,None,0.00,30.00,Cash,80.00,50.00

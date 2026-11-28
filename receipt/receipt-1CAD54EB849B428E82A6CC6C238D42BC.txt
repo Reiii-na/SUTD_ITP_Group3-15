@@ -1,0 +1,15 @@
+Tales of Lanfang Tickets
+Receipt: 1CAD54EB849B428E82A6CC6C238D42BC
+Sold at: 2026-11-29T02:26:41+08:00
+Cashier: S001
+Visit date: 2026-11-29
+Ticket pricing: Peak
+
+Adults: 2 x SGD 12.00 = SGD 24.00
+Children: 1 x SGD 6.00 = SGD 6.00
+
+Discount (None): SGD 0.00
+Total: SGD 30.00
+Simulated payment method: Cash
+Cash received: SGD 80.00
+Change: SGD 50.00

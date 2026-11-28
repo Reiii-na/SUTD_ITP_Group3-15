@@ -21,13 +21,17 @@ def reset_order():
     )
 
 
-checkout = st.session_state.pop("checkout", None)
-if checkout is not None:
-    if "transaction" in checkout:
+saved_order = st.session_state.pop("saved_order", None)
+if saved_order is not None:
+    st.session_state.pop("saved_receipt", None)
+    st.session_state.pop("receipt_number", None)
+    st.session_state.pop("saved_transaction", None)
+    st.session_state.pop("confirmed_cash", None)
+    st.session_state.pop("payment_method", None)
+    if st.session_state.pop("payment_completed", False):
         reset_order()
     else:
-        order_to_edit = checkout["order"]
-        st.session_state.update(order_to_edit, express="Yes" if order_to_edit["express"] else "No")
+        st.session_state.update(saved_order, express="Yes" if saved_order["express"] else "No")
 
 st.title("Tales of Lanfang Tickets")
 left_col, right_col = st.columns([3, 2])
@@ -57,11 +61,9 @@ with right_col:
         st.warning(error)
 
     if st.button("Go to Payment", type="primary", width="stretch", disabled=bool(errors)):
-        st.session_state["checkout"] = {
-            "receipt_number": uuid4().hex.upper(),
-            "order": order,
-            "receipt": receipt,
-        }
+        st.session_state["saved_order"] = order
+        st.session_state["saved_receipt"] = receipt
+        st.session_state["receipt_number"] = uuid4().hex.upper()
         st.switch_page("pages/payment.py")
 
     st.button("Redo order", on_click=reset_order, width="stretch")
