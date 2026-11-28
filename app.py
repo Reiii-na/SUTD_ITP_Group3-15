@@ -2,7 +2,7 @@
 import streamlit as st 
 # import mylibrary
 from datetime import date
-from account_management import check_login
+from account_management import require_login
 import ticketing
 from order_summary import display_order_summary
 
@@ -18,7 +18,7 @@ errors = []
 # login_valid = False
 
 # check if the user is logged in 
-check_login()
+require_login()
 
 
 #initialise session state

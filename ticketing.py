@@ -10,15 +10,15 @@ grp_thresh = 10
 grp_rate = 0.15
 max_wchairs_per_order = 2
 payment_methods = ["Cash", "VISA Card", "PayNow", "PayLah", "Mastercard"] #Reina add/remove wtv u want
-cashier_ids = {"Ishan" : "170105", "Jun Hao" : "030204", "Saisarvesh" : "180808", "Xixing" : "061106", "Xining": "221106"}
+# cashier_ids = {"Ishan" : "170105", "Jun Hao" : "030204", "Saisarvesh" : "180808", "Xixing" : "061106", "Xining": "221106"}
 peak_days = [4,5,6] #numerical values for friday, saturday, sunday
 
 
 """order = {"adults" : na, "children": nc, "seniors": ns,
 "Expresspass": True/False, "wchair":nw}"""
-#Login Functions - Page 1
-def check_login(cashier_id,pin):
-    return cashier_id in cashier_ids and cashier_ids[cashier_id] == pin
+# #Login Functions - Page 1
+# def check_login(cashier_id,pin):
+#     return cashier_id in cashier_ids and cashier_ids[cashier_id] == pin
 
 #Ticket type = offpeak/peak
 def get_ticket_type(visit_date):

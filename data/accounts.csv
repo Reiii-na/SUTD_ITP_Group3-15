@@ -1,2 +1,3 @@
-employee_id,username,name,password,role,status,created_date
-M001,manager,Master Manager,Manager123,Manager,Active,2026-11-28
+employee_id,username,name,password,role,created_date
+M001,manager,Master Manager,000,Manager,2026-11-28
+S001,staff,Staff Member,000,Staff,2026-11-28
