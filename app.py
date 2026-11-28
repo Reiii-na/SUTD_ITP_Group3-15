@@ -90,16 +90,11 @@ if st.session_state.page == "main":
         #         ("Children",2,5,10),("Express Pass", 2,8,16),("Wheelchair",1,0,0)],
         #            "tickets_subtotal": 30, "express_cost": 16, "base_total": 46, "discount_name": "Family", "discount_amount": 5, "final_total": 41}
         receipt, errors = mylibrary.calculate_order(order)
-        # display_order_summary(receipt)
-        if errors:
-            st.subheader("Order Summary")
+        display_order_summary(receipt)
 
-            for error in errors:
-                display_order_summary(receipt)
-                st.warning(error)
+        for error in errors:
+            st.warning(error)
 
-        else:
-            display_order_summary(receipt)
         # #Display tick type
         # st.caption(f'{receipt["ticket_type"]} Tickets')
         # st.divider()
@@ -123,7 +118,7 @@ if st.session_state.page == "main":
         # st.subheader(f'Final Total: ${receipt["final_total"]:.2f}')
 
         # st.divider()
-        if st.button("Go to Payment", use_container_width = True):
+        if st.button("Go to Payment", use_container_width = True, disabled = bool(errors)):
             st.session_state["saved_order"] = order
             st.session_state["saved_receipt"] = receipt
             st.session_state["payment_method"] = None

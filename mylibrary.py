@@ -92,13 +92,13 @@ def build_receipt(ticket_type, reason, lines, tickets_subtotal, express_cost, el
     return {"ticket_type": ticket_type,"reason": reason,"lines": lines,"tickets_subtotal": tickets_subtotal,"express_cost": express_cost,"base_total": base_total,"eligible": eligible,"discount_name": discount_name,"discount_amount": discount_amount,"final_total": final_total}
 def calculate_order(order):
     errors = validate_order(order)
-    if errors:
-        return None, errors
+    # if errors:
+    #     return None, errors
 
     ticket_type, reason = get_ticket_type(order["visit_date"])
     lines, ticket_subtotal, express_cost = calculate_price(order,ticket_type)
     eligible = find_eligible_discount(order, ticket_subtotal, ticket_type)
     discount_name, discount_amount = best_discount(eligible)
     receipt = build_receipt(ticket_type,reason,lines,ticket_subtotal, express_cost, eligible, discount_name, discount_amount)
-    return receipt, []
+    return receipt, errors
             
