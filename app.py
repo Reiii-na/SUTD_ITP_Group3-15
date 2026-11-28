@@ -2,8 +2,10 @@
 import streamlit as st 
 # import mylibrary
 from datetime import date
-import mylibrary
+from account_management import check_login
+import ticketing
 from order_summary import display_order_summary
+
 
 #Page config
 st.set_page_config(page_title = "Tales of Lanfang Tickets", page_icon = "🎟", layout = "wide")
@@ -14,6 +16,9 @@ errors = []
 
 #Verify Cashier ID and PIN using backend
 # login_valid = False
+
+# check if the user is logged in 
+check_login()
 
 
 #initialise session state
@@ -89,7 +94,7 @@ if st.session_state.page == "main":
         # receipt = {"ticket_type": "off-peak", "lines":[("Adults",2,10,20),
         #         ("Children",2,5,10),("Express Pass", 2,8,16),("Wheelchair",1,0,0)],
         #            "tickets_subtotal": 30, "express_cost": 16, "base_total": 46, "discount_name": "Family", "discount_amount": 5, "final_total": 41}
-        receipt, errors = mylibrary.calculate_order(order)
+        receipt, errors = ticketing.calculate_order(order)
         display_order_summary(receipt)
 
         for error in errors:
