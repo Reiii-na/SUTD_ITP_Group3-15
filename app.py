@@ -26,7 +26,7 @@ if st.session_state.get("role") == "Manager":
         st.switch_page("pages/dashboard.py")
 
     if st.button("Manage Accounts", use_container_width=True):
-        st.switch_page("pages/manage_accounts.py")
+        st.switch_page("pages/create_staff.py")
 
 
 # Reset order function

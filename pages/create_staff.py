@@ -64,8 +64,8 @@ with left_col:
         elif username_exists(username):
             st.error("Username already exists.")
 
-        elif len(password) < 8:
-            st.error("Password must contain at least 8 characters.")
+        elif len(password) < 2:
+            st.error("Password must contain at least 2 characters.")
 
         elif password != confirm_password:
             st.error("Passwords do not match.")
@@ -74,6 +74,7 @@ with left_col:
             try:
                 create_staff_account(username, name, password)
                 st.toast("Staff account created successfully!", icon="✅")
+                st.rerun()
 
             except Exception as e:
                 st.toast(f"Unable to create account: {e}", icon="❌")

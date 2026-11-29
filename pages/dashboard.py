@@ -13,7 +13,6 @@ from manage_dashboard import (
 # --------------------------------
 # Page Configuration
 # --------------------------------
-require_login()
 
 st.set_page_config(page_title="Manager Dashboard", page_icon="📊", layout="wide")
 
