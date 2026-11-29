@@ -1,99 +1,126 @@
 import csv
-import json
 import os
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from tempfile import NamedTemporaryFile
-from threading import Lock
+from datetime import datetime
+from ticketing import prices
 
-TRANSACTIONS_FILE = Path(__file__).parent / "data" / "transactions.csv"
-TRANSACTION_FIELDS = (
-    "receipt_number", "sold_at", "employee_id", "visit_date", "ticket_type",
-    "adults", "children", "seniors", "express", "wheelchairs", "line_items",
-    "tickets_subtotal", "express_cost", "discount_name", "discount_amount",
-    "total", "payment_method", "cash_received", "change_due",
-)
-_transaction_lock = Lock()
+TRANSACTIONS_FILE = "data/transactions.csv"
+
+TRANSACTION_FIELDS = [
+    "receipt_number",
+    "sold_at",
+    "employee_id",
+    "visit_date",
+    "adults",
+    "children",
+    "seniors",
+    "discount_amount",
+    "total",
+    "payment_method",
+    "cash_received",
+    "change_due",
+]
 
 
-def save_transaction(receipt_number, employee_id, order, receipt, method, cash_received, change_due):
+# Save completed transaction
+def save_transaction(receipt_number, employee_id, order, receipt, payment):
     transaction = {
         "receipt_number": receipt_number,
-        "sold_at": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
+        "sold_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "employee_id": employee_id,
-        "visit_date": order["visit_date"].isoformat(),
-        "ticket_type": receipt["ticket_type"],
-        "adults": str(order["adults"]),
-        "children": str(order["children"]),
-        "seniors": str(order["seniors"]),
-        "express": "Yes" if order["express"] else "No",
-        "wheelchairs": str(order["wheelchairs"]),
-        "line_items": json.dumps(receipt["lines"]),
-        "tickets_subtotal": f"{receipt['tickets_subtotal']:.2f}",
-        "express_cost": f"{receipt['express_cost']:.2f}",
-        "discount_name": receipt["discount_name"],
-        "discount_amount": f"{receipt['discount_amount']:.2f}",
-        "total": f"{receipt['final_total']:.2f}",
-        "payment_method": method,
-        "cash_received": "" if cash_received is None else f"{cash_received:.2f}",
-        "change_due": "" if change_due is None else f"{change_due:.2f}",
+        "visit_date": str(order["visit_date"]),
+        "adults": order["adults"],
+        "children": order["children"],
+        "seniors": order["seniors"],
+        "discount_amount": receipt["discount_amount"],
+        "total": receipt["final_total"],
+        "payment_method": payment["method"],
+        "cash_received": payment["cash_received"],
+        "change_due": payment["change_due"],
     }
-    with _transaction_lock:
-        try:
-            with TRANSACTIONS_FILE.open(encoding="utf-8-sig", newline="") as file:
-                reader = csv.DictReader(file, strict=True)
-                if reader.fieldnames not in (None, list(TRANSACTION_FIELDS)):
-                    raise ValueError("Unexpected transaction CSV columns.")
-                existing_transactions = list(reader)
-        except FileNotFoundError:
-            existing_transactions = []
 
-        for existing in existing_transactions:
-            if None in existing or None in existing.values():
-                raise ValueError("Incomplete transaction CSV row.")
-            if existing["receipt_number"] == receipt_number:
-                return existing
-
-        temp_path = None
-        try:
-            with NamedTemporaryFile(
-                mode="w", encoding="utf-8", newline="", dir=TRANSACTIONS_FILE.parent,
-                prefix=".transactions-", suffix=".tmp", delete=False,
-            ) as file:
-                temp_path = Path(file.name)
-                writer = csv.DictWriter(file, fieldnames=TRANSACTION_FIELDS)
-                writer.writeheader()
-                writer.writerows(existing_transactions)
-                writer.writerow(transaction)
-                file.flush()
-                os.fsync(file.fileno())
-            temp_path.replace(TRANSACTIONS_FILE)
-        finally:
-            if temp_path is not None:
-                temp_path.unlink(missing_ok=True)
-        return transaction
+    # Check if transaction already exists
+    transactions = load_transactions()
+    for existing in transactions:
+        if existing["receipt_number"] == receipt_number:
+            return existing
+    # Check if the file is empty
+    try:
+        with open(TRANSACTIONS_FILE, "r") as file:
+            file_empty = file.read(1) == ""
+    except FileNotFoundError:
+        file_empty = True
+    # Save transaction into CSV
+    with open(TRANSACTIONS_FILE, "a", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=TRANSACTION_FIELDS)
+        if file_empty:
+            writer.writeheader()
+        writer.writerow(transaction)
+    return transaction
 
 
-def format_receipt(transaction):
-    lines = [
+# Load all transactions
+def load_transactions():
+    transactions = []
+    try:
+        with open(TRANSACTIONS_FILE, "r", newline="") as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                transactions.append(row)
+    except FileNotFoundError:
+        pass  # If the file doesn't exist, return an empty list
+    return transactions
+
+
+# Function to format the receipt for download
+def format_receipt(transaction, order, receipt):
+    ticket_type = receipt["ticket_type"]
+    adult_price = prices[ticket_type]["adult"]
+    child_price = prices[ticket_type]["child"]
+    senior_price = prices[ticket_type]["senior"]
+    receipt_lines = [
         "Tales of Lanfang Tickets",
-        f"Receipt: {transaction['receipt_number']}",
-        f"Sold at: {transaction['sold_at']}",
+        "------------------------",
+        f"Receipt Number: {transaction['receipt_number']}",
+        f"Sold At: {transaction['sold_at']}",
         f"Cashier: {transaction['employee_id']}",
-        f"Visit date: {transaction['visit_date']}",
-        f"Ticket pricing: {transaction['ticket_type'].title()}",
+        f"Visit Date: {transaction['visit_date']}",
         "",
+        "Ticket Summary:",
+        f"Adults: {order['adults']} x ${adult_price:.2f}",
+        f"Children: {order['children']} x ${child_price:.2f}",
+        f"Seniors: {order['seniors']} x ${senior_price:.2f}",
     ]
-    for item, quantity, unit_price, line_total in json.loads(transaction["line_items"]):
-        lines.append(f"{item}: {quantity} x SGD {unit_price:.2f} = SGD {line_total:.2f}")
 
-    lines.extend([
+    if order["express"]:
+        quantity = order["adults"] + order["children"] + order["seniors"]
+        express_price = prices[ticket_type]["express"]
+        receipt_lines.append(f"Express Pass: {quantity} x ${express_price:.2f}")
+
+    if order["wheelchairs"] > 0:
+        receipt_lines.append(f"Wheelchairs: {order['wheelchairs']} (Free)")
+
+    receipt_lines += [
+        f"\nTickets Subtotal: ${receipt['tickets_subtotal']:.2f}",
+        f"Express Subtotal: ${receipt['express_subtotal']:.2f}",
+        f"Discount Applied: ${receipt['discount_amount']:.2f}",
+        f"Total: ${float(transaction['total']):.2f}",
         "",
-        f"Discount ({transaction['discount_name']}): SGD {transaction['discount_amount']}",
-        f"Total: SGD {transaction['total']}",
-        f"Simulated payment method: {transaction['payment_method']}",
-    ])
+        f"Payment Method: {transaction['payment_method']}",
+    ]
+
     if transaction["payment_method"] == "Cash":
-        lines.append(f"Cash received: SGD {transaction['cash_received']}")
-        lines.append(f"Change: SGD {transaction['change_due']}")
-    return "\n".join(lines) + "\n"
+        receipt_lines.append(
+            f"Cash Received: ${float(transaction['cash_received']):.2f}"
+        )
+        receipt_lines.append(f"Change Due: ${float(transaction['change_due']):.2f}")
+    receipt_lines.append("------------------------")
+    receipt_lines.append("Thank you for your purchase!")
+    return "\n".join(receipt_lines)
+
+
+# Function to save the receipt into receipts folder as a text file
+def save_receipt_to_file(receipt_number, text):
+    filename = f"receipts/receipt-{receipt_number}.txt"
+    with open(filename, "w", encoding="utf-8") as file:
+        file.write(text)
+    return filename
