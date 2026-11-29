@@ -1,10 +1,9 @@
 from datetime import date
 
+
 # --------------------------------
 # Filter transactions by date
 # --------------------------------
-
-
 def filter_transactions(transactions, start_date, end_date):
 
     filtered_transactions = []
@@ -22,8 +21,6 @@ def filter_transactions(transactions, start_date, end_date):
 # --------------------------------
 # Calculate sales statistics
 # --------------------------------
-
-
 def calculate_statistics(transactions):
 
     total_revenue = 0
@@ -62,8 +59,6 @@ def calculate_statistics(transactions):
 # --------------------------------
 # Calculate revenue trend
 # --------------------------------
-
-
 def calculate_revenue_trend(transactions, period):
 
     revenue = {}
@@ -85,3 +80,16 @@ def calculate_revenue_trend(transactions, period):
         revenue[label] += float(transaction["total"])
 
     return revenue
+
+
+# --------------------------------
+# Calculate revenue by payment method
+# --------------------------------
+def calculate_payment_sales(transactions):
+    payment_sales = {}
+    for transaction in transactions:
+        method = transaction["payment_method"]
+        if method not in payment_sales:
+            payment_sales[method] = 0
+        payment_sales[method] += float(transaction["total"])
+    return payment_sales

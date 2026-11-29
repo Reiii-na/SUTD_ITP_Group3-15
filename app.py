@@ -13,9 +13,20 @@ require_login()
 # INITIALIZATION
 # --------------------------------
 
+# if st.session_state.get("role") == "Manager":
+#     if st.button("Manager Dashboard", use_container_width=True):
+#         st.switch_page("pages/dashboard.py")
+# --------------------------------
+# Manager Navigation
+# --------------------------------
+
 if st.session_state.get("role") == "Manager":
+
     if st.button("Manager Dashboard", use_container_width=True):
         st.switch_page("pages/dashboard.py")
+
+    if st.button("Manage Accounts", use_container_width=True):
+        st.switch_page("pages/manage_accounts.py")
 
 
 # Reset order function

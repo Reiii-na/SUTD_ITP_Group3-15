@@ -85,8 +85,11 @@ def require_login():
     if not st.session_state.get("logged_in", False):
         st.error("You must be logged in to access this page.")
         st.switch_page("pages/login.py")
+    # Display logout button for logged-in users
+    logout()
 
 
+# Function to check if the user is a manager
 def is_manager():
     require_login()  # Ensure the user is logged in first
     # Check if the user is a manager
@@ -95,3 +98,26 @@ def is_manager():
         if st.button("Go to Main Page"):
             st.switch_page("app.py")
         st.stop()
+
+
+# Function to log out the user and clear session state
+# def logout():
+#     if st.sidebar.button("Log Out", use_container_width=True):
+#         # Clear all session state information
+#         st.session_state.clear()
+#         # Redirect user to login page
+#         st.switch_page("pages/login.py")
+
+
+def logout():
+
+    with st.sidebar:
+        st.divider()
+        # Display current user information
+        st.write(f"Welcome, {st.session_state['name']}")
+        st.caption(f"Employee ID: {st.session_state['employee_id']}")
+        st.caption(f"Role: {st.session_state['role']}")
+        # Log out current user
+        if st.button("Log Out", use_container_width=True):
+            st.session_state.clear()
+            st.switch_page("pages/login.py")

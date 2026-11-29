@@ -1,7 +1,7 @@
 import streamlit as st
 from datetime import date
 
-from account_management import is_manager
+from account_management import is_manager, require_login
 from transactions import load_transactions
 from manage_dashboard import (
     filter_transactions,
@@ -13,6 +13,7 @@ from manage_dashboard import (
 # --------------------------------
 # Page Configuration
 # --------------------------------
+require_login()
 
 st.set_page_config(page_title="Manager Dashboard", page_icon="📊", layout="wide")
 
