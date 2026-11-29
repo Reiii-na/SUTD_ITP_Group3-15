@@ -3,10 +3,13 @@ from datetime import datetime
 from pathlib import Path
 import streamlit as st
 
+# Define the path to the accounts CSV file
 accounts_file = Path(__file__).parent / "data/accounts.csv"
-
+# Define the field names for the CSV file
 fieldnames = ["employee_id", "username", "name", "password", "role", "created_date"]
 
+
+# Function to load accounts from the CSV file
 def load_accounts():
     accounts = []
     with open(accounts_file, mode="r", newline="") as file:
@@ -15,6 +18,8 @@ def load_accounts():
             accounts.append(row)
     return accounts
 
+
+# Function to validate user credentials
 def validate_credentials(username, password):
     accounts = load_accounts()
     for account in accounts:
@@ -22,6 +27,8 @@ def validate_credentials(username, password):
             return True, account
     return False, None
 
+
+# Function to check if a username already exists
 def username_exists(username):
     accounts = load_accounts()
     for account in accounts:
@@ -29,6 +36,8 @@ def username_exists(username):
             return True
     return False
 
+
+# Function to generate a new employee ID based on the role
 def generate_employee_id(role):
     accounts = load_accounts()
     highest_id = 0
@@ -40,11 +49,15 @@ def generate_employee_id(role):
 
     for account in accounts:
         if account["role"] == role:
-            number = int(account["employee_id"][1:])  # Assuming employee_id starts with a letter followed by numbers
+            number = int(
+                account["employee_id"][1:]
+            )  # Assuming employee_id starts with a letter followed by numbers
             if number > highest_id:
                 highest_id = number
     return f"{prefix}{highest_id + 1:03d}"  # Format as M001, S001, etc.
 
+
+# Function to create a new staff account by manager
 def create_staff_account(username, name, password):
     # Check if the username already exists
     if username_exists(username):
@@ -58,12 +71,13 @@ def create_staff_account(username, name, password):
         "name": name,
         "password": password,
         "role": "Staff",
-        "created_date": datetime.now().strftime("%Y-%m-%d")
+        "created_date": datetime.now().strftime("%Y-%m-%d"),
     }
     # Append the new account to the CSV file
     with open(accounts_file, mode="a", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=fieldnames)
         writer.writerow(new_account)
+
 
 # Function to control access based on login status and user role
 def require_login():
@@ -72,11 +86,12 @@ def require_login():
         st.error("You must be logged in to access this page.")
         st.switch_page("pages/login.py")
 
+
 def is_manager():
     require_login()  # Ensure the user is logged in first
     # Check if the user is a manager
     if st.session_state.get("role") != "Manager":
         st.error("You do not have permission to access this page.")
-        if st.button("Go to Main Page"):        
+        if st.button("Go to Main Page"):
             st.switch_page("app.py")
         st.stop()
