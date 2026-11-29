@@ -1,3 +1,5 @@
 employee_id,username,name,password,role,created_date
 M001,manager,Master Manager,000,Manager,2026-11-28
-S001,staff,Staff Member,000,Staff,2026-11-28
+S001,staff,Staff Member,000,Staff,2026-11-28S002,yowatsup,Jermeyn Seow,123,Staff,2026-11-29
+S002,imindian,Sarvesh,123,Staff,2026-11-29
+S003,iluvpink,Jermeyn Seow,123,Staff,2026-11-29
