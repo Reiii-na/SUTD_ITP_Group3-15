@@ -1,7 +1,6 @@
 import csv
-import os
 from datetime import datetime
-from ticketing import prices
+from ticketing import prices, express_price
 
 TRANSACTIONS_FILE = "data/transactions.csv"
 
@@ -74,9 +73,9 @@ def load_transactions():
 # Function to format the receipt for download
 def format_receipt(transaction, order, receipt):
     ticket_type = receipt["ticket_type"]
-    adult_price = prices[ticket_type]["adult"]
-    child_price = prices[ticket_type]["child"]
-    senior_price = prices[ticket_type]["senior"]
+    adult_price = prices[ticket_type]["adults"]
+    child_price = prices[ticket_type]["children"]
+    senior_price = prices[ticket_type]["seniors"]
     receipt_lines = [
         "Tales of Lanfang Tickets",
         "------------------------",
@@ -92,16 +91,16 @@ def format_receipt(transaction, order, receipt):
     ]
 
     if order["express"]:
-        quantity = order["adults"] + order["children"] + order["seniors"]
-        express_price = prices[ticket_type]["express"]
-        receipt_lines.append(f"Express Pass: {quantity} x ${express_price:.2f}")
+        quantity = order["adults"] + order["seniors"]
+        price = express_price[ticket_type]
+        receipt_lines.append(f"Express Pass: {quantity} x ${price:.2f}")
 
     if order["wheelchairs"] > 0:
         receipt_lines.append(f"Wheelchairs: {order['wheelchairs']} (Free)")
 
     receipt_lines += [
         f"\nTickets Subtotal: ${receipt['tickets_subtotal']:.2f}",
-        f"Express Subtotal: ${receipt['express_subtotal']:.2f}",
+        f"Express Subtotal: ${receipt['express_cost']:.2f}",
         f"Discount Applied: ${receipt['discount_amount']:.2f}",
         f"Total: ${float(transaction['total']):.2f}",
         "",
@@ -120,7 +119,6 @@ def format_receipt(transaction, order, receipt):
 
 # Function to save the receipt into receipts folder as a text file
 def save_receipt_to_file(receipt_number, text):
-    filename = f"receipts/receipt-{receipt_number}.txt"
+    filename = f"receipt/receipt-{receipt_number}.txt"
     with open(filename, "w", encoding="utf-8") as file:
         file.write(text)
-    return filename

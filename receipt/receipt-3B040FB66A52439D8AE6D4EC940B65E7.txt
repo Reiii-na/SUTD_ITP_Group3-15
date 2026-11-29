@@ -1,0 +1,20 @@
+Tales of Lanfang Tickets
+------------------------
+Receipt Number: 3B040FB66A52439D8AE6D4EC940B65E7
+Sold At: 2026-11-29 16:03:24
+Cashier: S001
+Visit Date: 2026-11-29
+
+Ticket Summary:
+Adults: 10 x $12.00
+Children: 8 x $6.00
+Seniors: 0 x $7.00
+
+Tickets Subtotal: $168.00
+Express Subtotal: $0.00
+Discount Applied: $25.20
+Total: $142.80
+
+Payment Method: PayLah
+------------------------
+Thank you for your purchase!
